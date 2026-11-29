@@ -8,9 +8,16 @@ A modern, production-grade SaaS Business Intelligence & Data Management platform
 
 ## Screenshots
 
-| Overview Dashboard (Light) | Analytics & Cohorts (Dark) |
-| --- | --- |
-| _Add screenshot after deploying_ | _Add screenshot after deploying_ |
+<table>
+  <tr>
+    <td align="center"><strong>Overview Dashboard (Light)</strong></td>
+    <td align="center"><strong>Analytics & Cohorts (Dark)</strong></td>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/74b60233-1f3f-4b50-b2d2-cf8748477ebe" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/472978e7-cf66-41e7-876a-78cc6dabf105" width="100%"></td>
+  </tr>
+</table>
 
 ---
 
