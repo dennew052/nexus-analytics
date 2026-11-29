@@ -2,7 +2,7 @@
 
 A modern, production-grade SaaS Business Intelligence & Data Management platform built with React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, TanStack Table, Recharts, and Mock Service Worker (MSW).
 
-> **Live Demo:** `https://<YOUR_USERNAME>.github.io/<REPO_NAME>/`
+> **Live Demo:** `https://dennew052.github.io/nexus-analytics/`
 
 ---
 
