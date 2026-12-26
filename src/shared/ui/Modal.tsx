@@ -63,13 +63,6 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     }
   }
 
-  const viewport = window.visualViewport
-
-  const viewportWidth = viewport?.width ?? document.documentElement.clientWidth
-  const viewportHeight = viewport?.height ?? window.innerHeight
-  const viewportLeft = viewport?.offsetLeft ?? 0
-  const viewportTop = viewport?.offsetTop ?? 0
-
   return createPortal(
     <div
       className="modal-overlay-enter z-[9999] flex items-center justify-center p-3 sm:p-4"
