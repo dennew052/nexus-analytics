@@ -18,7 +18,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputId = id ?? `input-${Math.random().toString(36).slice(2, 9)}`
 
     return (
-      <div className={cn('flex flex-col gap-1.5', fullWidth && 'w-full')}>
+      <div className={cn('flex flex-col gap-1.5 min-w-0', fullWidth && 'w-full')}>
         {label && (
           <label
             htmlFor={inputId}

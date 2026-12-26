@@ -39,7 +39,7 @@ export function Drawer({ open, onClose, title, children, footer, side = 'right',
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex" role="presentation">
+    <div className="fixed inset-0 w-full h-[100dvh] z-50 flex" role="presentation">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-[var(--bg-overlay)] modal-overlay-enter"
@@ -53,7 +53,7 @@ export function Drawer({ open, onClose, title, children, footer, side = 'right',
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative flex flex-col w-full bg-[var(--bg-surface)] border-[var(--border-default)] shadow-[var(--shadow-xl)] overflow-hidden',
+          'relative flex flex-col w-full max-w-[85vw] sm:max-w-none bg-[var(--bg-surface)] border-[var(--border-default)] shadow-[var(--shadow-xl)] overflow-hidden',
           side === 'right' ? 'ml-auto border-l' : 'border-r',
           sizeClasses[size],
           className,

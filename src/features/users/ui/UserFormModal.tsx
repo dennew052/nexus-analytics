@@ -87,10 +87,10 @@ export function UserFormModal({
       }
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={loading}>
+          <Button variant="outline" className="w-full sm:w-auto" onClick={onClose} disabled={loading}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" form="user-form" loading={loading}>
+          <Button type="submit" form="user-form" className="w-full sm:w-auto" loading={loading}>
             {isEditing ? t('common.save') : t('common.create')}
           </Button>
         </>

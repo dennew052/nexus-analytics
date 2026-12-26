@@ -1,10 +1,23 @@
 import { cn } from '@/shared/lib/cn'
 import React from 'react'
 
-export function Table({ className, children, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
+export function Table({
+  className,
+  children,
+  ...props
+}: React.TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="w-full overflow-x-auto">
-      <table className={cn('w-full border-collapse text-left text-sm', className)} {...props}>
+    <div
+      className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain"
+      style={{
+        WebkitOverflowScrolling: 'touch',
+        contain: 'paint',
+      }}
+    >
+      <table
+        className={cn('w-full min-w-[700px] border-collapse text-left text-sm', className)}
+        {...props}
+      >
         {children}
       </table>
     </div>

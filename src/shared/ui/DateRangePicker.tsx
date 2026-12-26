@@ -34,7 +34,9 @@ export function DateRangePicker({
   const [open, setOpen] = useState(false)
   const [customFrom, setCustomFrom] = useState(value.from)
   const [customTo, setCustomTo] = useState(value.to)
+  const [mobileTop, setMobileTop] = useState<number | undefined>(undefined)
   const containerRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setCustomFrom(value.from)
@@ -44,7 +46,12 @@ export function DateRangePicker({
   useEffect(() => {
     if (!open) return
     const handleOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(target) &&
+        !panelRef.current?.contains(target)
+      ) {
         setOpen(false)
       }
     }
@@ -75,28 +82,46 @@ export function DateRangePicker({
     setOpen(false)
   }
 
+  const handleToggle = () => {
+    if (!open && containerRef.current) {
+      if (window.innerWidth < 640) {
+        const rect = containerRef.current.getBoundingClientRect()
+        const maxTop = Math.max(16, window.innerHeight - 360)
+        setMobileTop(Math.min(rect.bottom + 8, maxTop))
+      } else {
+        setMobileTop(undefined)
+      }
+    }
+    setOpen((v) => !v)
+  }
+
   return (
-    <div ref={containerRef} className={cn('relative inline-block', className)}>
+    <div ref={containerRef} className={cn('relative inline-block max-w-full', className)}>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={handleToggle}
         aria-haspopup="true"
         aria-expanded={open}
         className={cn(
           'inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-default)]',
           'bg-[var(--bg-surface)] px-3 py-2 text-sm font-medium text-[var(--text-primary)]',
           'hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] transition-colors',
+          'max-w-full',
         )}
       >
-        <Calendar className="w-4 h-4 text-[var(--text-muted)]" />
-        <span>{displayLabel}</span>
-        <ChevronDown className={cn('w-4 h-4 text-[var(--text-muted)] transition-transform', open && 'rotate-180')} />
+        <Calendar className="w-4 h-4 shrink-0 text-[var(--text-muted)]" />
+        <span className="truncate">{displayLabel}</span>
+        <ChevronDown className={cn('w-4 h-4 shrink-0 text-[var(--text-muted)] transition-transform', open && 'rotate-180')} />
       </button>
 
       {open && (
         <div
+          ref={panelRef}
+          style={mobileTop !== undefined ? { top: mobileTop } : undefined}
           className={cn(
-            'absolute right-0 mt-2 w-72 rounded-[var(--radius-lg)] border border-[var(--border-default)]',
+            'fixed inset-x-4 max-h-[calc(100dvh-2rem)] overflow-y-auto',
+            'sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-72',
+            'rounded-[var(--radius-lg)] border border-[var(--border-default)]',
             'bg-[var(--bg-elevated)] shadow-[var(--shadow-lg)] p-3 z-50',
           )}
         >

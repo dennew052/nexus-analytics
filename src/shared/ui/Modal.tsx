@@ -7,17 +7,17 @@ interface ModalProps {
   onClose: () => void
   title?: string
   description?: string
-  children: React.ReactNode
+  children?: React.ReactNode
   footer?: React.ReactNode
   size?: 'sm' | 'md' | 'lg' | 'xl'
   className?: string
 }
 
 const sizeClasses = {
-  sm: 'max-w-sm',
-  md: 'max-w-md',
-  lg: 'max-w-lg',
-  xl: 'max-w-2xl',
+  sm: 'sm:max-w-sm',
+  md: 'sm:max-w-md',
+  lg: 'sm:max-w-lg',
+  xl: 'sm:max-w-2xl',
 }
 
 export function Modal({ open, onClose, title, description, children, footer, size = 'md', className }: ModalProps) {
@@ -52,11 +52,40 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 
   if (!open) return null
 
+  const getViewport = () => {
+    const viewport = window.visualViewport
+
+    return {
+      width: viewport?.width ?? document.documentElement.clientWidth,
+      height: viewport?.height ?? window.innerHeight,
+      left: viewport?.offsetLeft ?? 0,
+      top: viewport?.offsetTop ?? 0,
+    }
+  }
+
+  const viewport = window.visualViewport
+
+  const viewportWidth = viewport?.width ?? document.documentElement.clientWidth
+  const viewportHeight = viewport?.height ?? window.innerHeight
+  const viewportLeft = viewport?.offsetLeft ?? 0
+  const viewportTop = viewport?.offsetTop ?? 0
+
   return createPortal(
     <div
-      className="modal-overlay-enter fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: 'var(--bg-overlay)' }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="modal-overlay-enter z-[9999] flex items-center justify-center p-3 sm:p-4"
+      style={{
+        position: 'fixed',
+        inset: 'auto',
+        left: getViewport().left,
+        top: getViewport().top,
+        width: getViewport().width,
+        height: getViewport().height,
+        boxSizing: 'border-box',
+        backgroundColor: 'var(--bg-overlay)',
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
       role="presentation"
     >
       <div
@@ -67,7 +96,8 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-describedby={description ? 'modal-description' : undefined}
         tabIndex={-1}
         className={cn(
-          'modal-content-enter w-full rounded-[var(--radius-xl)] bg-[var(--bg-surface)] shadow-[var(--shadow-xl)]',
+          'modal-content-enter w-full max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto',
+          'rounded-[var(--radius-xl)] bg-[var(--bg-surface)] shadow-[var(--shadow-xl)]',
           'border border-[var(--border-default)] outline-none',
           sizeClasses[size],
           className,
@@ -75,8 +105,13 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       >
         {/* Header */}
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 p-5 border-b border-[var(--border-default)]">
-            <div>
+          <div
+            className={cn(
+              'flex items-start justify-between gap-4 p-4 sm:p-5',
+              (children || footer) && 'border-b border-[var(--border-default)]',
+            )}
+          >
+            <div className="min-w-0">
               {title && (
                 <h2 id="modal-title" className="text-base font-semibold text-[var(--text-primary)]">
                   {title}
@@ -91,21 +126,35 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             <button
               onClick={onClose}
               aria-label="Close dialog"
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 rounded-[var(--radius-sm)] hover:bg-[var(--bg-muted)]"
+              className="shrink-0 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 rounded-[var(--radius-sm)] hover:bg-[var(--bg-muted)]"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
         )}
 
         {/* Body */}
-        <div className="p-5">{children}</div>
+        {children !== undefined && children !== null && (
+          <div className="p-4 sm:p-5">{children}</div>
+        )}
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 p-5 border-t border-[var(--border-default)]">
+          <div
+            className={cn(
+              'flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3 p-4 sm:p-5',
+              children !== undefined &&
+                children !== null &&
+                'border-t border-[var(--border-default)]',
+            )}
+          >
             {footer}
           </div>
         )}
@@ -151,7 +200,7 @@ export function ConfirmDialog({
           <button
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 text-sm font-medium rounded-[var(--radius-md)] border border-[var(--border-default)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors disabled:opacity-50"
+            className="w-full sm:w-auto px-4 py-2 text-sm font-medium rounded-[var(--radius-md)] border border-[var(--border-default)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -159,7 +208,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={loading}
             className={cn(
-              'px-4 py-2 text-sm font-medium rounded-[var(--radius-md)] text-white transition-colors disabled:opacity-50',
+              'w-full sm:w-auto px-4 py-2 text-sm font-medium rounded-[var(--radius-md)] text-white transition-colors disabled:opacity-50',
               variant === 'danger'
                 ? 'bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)]'
                 : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]',
@@ -169,9 +218,6 @@ export function ConfirmDialog({
           </button>
         </>
       }
-    >
-      {/* Additional content slot */}
-      <span />
-    </Modal>
+    />
   )
 }

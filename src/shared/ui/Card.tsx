@@ -24,7 +24,7 @@ export function Card({ className, children, padding = 'md', hover = false, onCli
       onClick={onClick}
       onKeyDown={onClick ? (e) => e.key === 'Enter' && onClick() : undefined}
       className={cn(
-        'rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-surface)]',
+        'min-w-0 max-w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-surface)]',
         'shadow-[var(--shadow-sm)]',
         hover && 'transition-shadow hover:shadow-[var(--shadow-md)] cursor-pointer',
         onClick && 'cursor-pointer',

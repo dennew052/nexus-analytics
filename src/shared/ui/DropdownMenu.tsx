@@ -13,15 +13,34 @@ export function DropdownMenu({ trigger, children, align = 'left', className }: D
   const [open, setOpen] = React.useState(false)
   const containerRef = React.useRef<HTMLDivElement>(null)
   const menuRef = React.useRef<HTMLDivElement>(null)
-  const [position, setPosition] = React.useState({ top: 0, left: 0 })
+  const [position, setPosition] = React.useState<{
+    top?: number
+    bottom?: number
+    left?: number
+    right?: number
+  }>({})
 
-  const handleToggle = () => {
+  const handleToggle = (e: React.MouseEvent) => {
+    e.stopPropagation()
     if (!open && containerRef.current) {
       const rect = containerRef.current.getBoundingClientRect()
-      setPosition({
-        top: rect.bottom + window.scrollY + 4,
-        left: align === 'left' ? rect.left + window.scrollX : rect.right + window.scrollX,
-      })
+      const viewportW = window.innerWidth
+      const viewportH = window.innerHeight
+      const margin = 8
+      const estimatedHeight = 200
+      const openUpward = viewportH - rect.bottom < estimatedHeight && rect.top > estimatedHeight
+
+      const nextPos: { top?: number; bottom?: number; left?: number; right?: number } = openUpward
+        ? { bottom: Math.max(margin, viewportH - rect.top + 4) }
+        : { top: Math.max(margin, rect.bottom + 4) }
+
+      if (align === 'right') {
+        nextPos.right = Math.max(margin, viewportW - rect.right)
+      } else {
+        nextPos.left = Math.max(margin, Math.min(rect.left, viewportW - 180 - margin))
+      }
+
+      setPosition(nextPos)
     }
     setOpen((v) => !v)
   }
@@ -41,11 +60,16 @@ export function DropdownMenu({ trigger, children, align = 'left', className }: D
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
     }
+    const handleScroll = () => {
+      setOpen(false)
+    }
     document.addEventListener('mousedown', handleClickOutside)
     document.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('scroll', handleScroll, true)
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('scroll', handleScroll, true)
     }
   }, [open])
 
@@ -58,13 +82,12 @@ export function DropdownMenu({ trigger, children, align = 'left', className }: D
             ref={menuRef}
             role="menu"
             onClick={() => setOpen(false)}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
-              position: 'absolute',
-              top: position.top,
-              ...(align === 'right'
-                ? { right: window.innerWidth - position.left }
-                : { left: position.left }),
+              position: 'fixed',
+              ...position,
               zIndex: 100,
+              maxWidth: 'calc(100vw - 16px)',
             }}
             className={cn(
               'min-w-[160px] rounded-[var(--radius-lg)] border border-[var(--border-default)]',

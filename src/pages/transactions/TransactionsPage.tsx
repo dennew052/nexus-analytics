@@ -380,7 +380,7 @@ export default function TransactionsPage() {
             }}
           />
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 min-w-0">
             <Input
               type="number"
               placeholder={t('transactions.minAmount', 'Min $')}
