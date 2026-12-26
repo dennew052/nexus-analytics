@@ -9,7 +9,13 @@ import type { User, UserRole, UserStatus } from '@/entities/user/types'
 import type { ActivityEvent } from '@/shared/api/types'
 import { faker } from '@faker-js/faker'
 
-const REFERENCE_DATE = new Date('2026-11-29T12:00:00.000Z')
+function getTodayReference(): Date {
+  const date = new Date()
+  date.setUTCHours(12, 0, 0, 0)
+  return date
+}
+
+const REFERENCE_DATE = getTodayReference()
 
 const CATEGORIES: ProductCategory[] = [
   'SaaS Subscriptions',
@@ -70,9 +76,9 @@ export interface MockDatabase {
   activities: ActivityEvent[]
 }
 
-export function createMockDatabase(): MockDatabase {
+export function createMockDatabase(referenceDate: Date = getTodayReference()): MockDatabase {
   faker.seed(20260401)
-  faker.setDefaultRefDate(REFERENCE_DATE)
+  faker.setDefaultRefDate(referenceDate)
 
   // 1. Products (24 products)
   const products: Product[] = PRODUCT_CATALOG.map((item, idx) => ({
@@ -107,12 +113,12 @@ export function createMockDatabase(): MockDatabase {
     const lastName = faker.person.lastName()
     const fullName = `${firstName} ${lastName}`
     const registeredDate = faker.date.between({
-      from: new Date(REFERENCE_DATE.getTime() - 365 * 24 * 60 * 60 * 1000),
-      to: new Date(REFERENCE_DATE.getTime() - 2 * 24 * 60 * 60 * 1000),
+      from: new Date(referenceDate.getTime() - 365 * 24 * 60 * 60 * 1000),
+      to: new Date(referenceDate.getTime() - 2 * 24 * 60 * 60 * 1000),
     })
     const lastActiveDate = faker.date.between({
       from: registeredDate,
-      to: REFERENCE_DATE,
+      to: referenceDate,
     })
     const countryObj = faker.helpers.arrayElement(COUNTRIES)
 
@@ -152,8 +158,8 @@ export function createMockDatabase(): MockDatabase {
     const amount = itemTotal + secondTotal
     const status = pickWeighted(txStatuses, txStatusWeights)
     const txDate = faker.date.between({
-      from: new Date(Math.max(new Date(user.registeredAt).getTime(), REFERENCE_DATE.getTime() - 365 * 24 * 60 * 60 * 1000)),
-      to: REFERENCE_DATE,
+      from: new Date(Math.max(new Date(user.registeredAt).getTime(), referenceDate.getTime() - 365 * 24 * 60 * 60 * 1000)),
+      to: referenceDate,
     })
 
     const items = [
@@ -201,7 +207,7 @@ export function createMockDatabase(): MockDatabase {
     if (status === 'refunded') {
       statusHistory.push({
         status: 'refunded',
-        timestamp: new Date(Math.min(REFERENCE_DATE.getTime(), txDate.getTime() + 1000 * 60 * 60 * 48)).toISOString(),
+        timestamp: new Date(Math.min(referenceDate.getTime(), txDate.getTime() + 1000 * 60 * 60 * 48)).toISOString(),
         note: 'Full refund processed per customer request',
       })
     }
